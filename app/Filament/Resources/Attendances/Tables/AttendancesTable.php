@@ -7,6 +7,10 @@ use Filament\Tables\Table;
 use Filament\Tables\Filters\Filter;
 use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Actions\Action;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\AttendanceExport;
+
 
 class AttendancesTable
 {
@@ -32,6 +36,12 @@ class AttendancesTable
                             ->when($data['dari'], fn($q) => $q->whereDate('check_in_time', '>=', $data['dari']))
                             ->when($data['sampai'], fn($q) => $q->whereDate('check_in_time', '<=', $data['sampai']));
                     }),
+            ])
+            ->headerActions([
+                Action::make('export')
+                    ->label('Export Excel')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->action(fn() => Excel::download(new AttendanceExport, 'attendances.xlsx')),
             ]);
     }
 }
